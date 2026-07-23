@@ -19,11 +19,12 @@
     <Title>Unturned Conflict Scanner</Title>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <SignAssembly>False</SignAssembly>
-    <Version>1.1.0</Version>
+    <Version>1.2.2</Version>
     <IncludeSymbols>True</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <UseWindowsForms>true</UseWindowsForms>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <CopyUnturnedReferencesToOutput>True</CopyUnturnedReferencesToOutput>
 	</PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DebugType>full</DebugType>
@@ -32,62 +33,32 @@
     <DebugType>pdbonly</DebugType>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Assembly-CSharp">
-      <HintPath>C:\SteamCMD\steamapps\common\U3DS\Unturned_Data\Managed\Assembly-CSharp.dll</HintPath>
-    </Reference>
-    <Reference Include="UnturnedDat">
-      <HintPath>C:\SteamCMD\steamapps\common\U3DS\Unturned_Data\Managed\UnturnedDat.dll</HintPath>
-    </Reference>
-    <Reference Include="UnityEngine.CoreModule">
-      <HintPath>C:\SteamCMD\steamapps\common\U3DS\Unturned_Data\Managed\UnityEngine.CoreModule.dll</HintPath>
-    </Reference>
-    <Reference Include="UnityEngine.PhysicsModule">
-      <HintPath>C:\SteamCMD\steamapps\common\U3DS\Unturned_Data\Managed\UnityEngine.PhysicsModule.dll</HintPath>
-    </Reference>
-    <Reference Include="UnityEngine.AudioModule">
-      <HintPath>C:\SteamCMD\steamapps\common\U3DS\Unturned_Data\Managed\UnityEngine.AudioModule.dll</HintPath>
-    </Reference>
-    <Reference Include="SDG.NetPak.Runtime">
-      <HintPath>C:\SteamCMD\steamapps\common\U3DS\Unturned_Data\Managed\SDG.NetPak.Runtime.dll</HintPath>
-    </Reference>
-    <Reference Include="com.rlabrecque.steamworks.net">
-      <HintPath>C:\SteamCMD\steamapps\common\U3DS\Unturned_Data\Managed\com.rlabrecque.steamworks.net.dll</HintPath>
-    </Reference>
-    <Reference Include="SDG.NetTransport">
-      <HintPath>C:\SteamCMD\steamapps\common\U3DS\Unturned_Data\Managed\SDG.NetTransport.dll</HintPath>
-    </Reference>
-    <Reference Include="SystemEx">
-      <HintPath>C:\SteamCMD\steamapps\common\U3DS\Unturned_Data\Managed\SystemEx.dll</HintPath>
-    </Reference>
-    <Reference Include="Newtonsoft.Json">
-      <HintPath>C:\SteamCMD\steamapps\common\U3DS\Unturned_Data\Managed\Newtonsoft.Json.dll</HintPath>
-    </Reference>
-    <Reference Include="Unity.PostProcessing.Runtime">
-      <HintPath>C:\SteamCMD\steamapps\common\U3DS\Unturned_Data\Managed\Unity.PostProcessing.Runtime.dll</HintPath>
-    </Reference>
-    <Reference Include="SDG.Glazier.Runtime">
-      <HintPath>C:\SteamCMD\steamapps\common\U3DS\Unturned_Data\Managed\SDG.Glazier.Runtime.dll</HintPath>
-    </Reference>
-    <Reference Include="UnityEngine.TextRenderingModule">
-      <HintPath>C:\SteamCMD\steamapps\common\U3DS\Unturned_Data\Managed\UnityEngine.TextRenderingModule.dll</HintPath>
-    </Reference>
-    <Reference Include="UnityEngine.UI">
-      <HintPath>C:\SteamCMD\steamapps\common\U3DS\Unturned_Data\Managed\UnityEngine.UI.dll</HintPath>
-    </Reference>
-    <Reference Include="UnityEngine.UIElementsModule">
-      <HintPath>C:\SteamCMD\steamapps\common\U3DS\Unturned_Data\Managed\UnityEngine.UIElementsModule.dll</HintPath>
-    </Reference>
-    <Reference Include="UnityEngine.IMGUIModule">
-      <HintPath>C:\SteamCMD\steamapps\common\U3DS\Unturned_Data\Managed\UnityEngine.IMGUIModule.dll</HintPath>
-    </Reference>
-    <Reference Include="UnityEngine.VehiclesModule">
-      <HintPath>C:\SteamCMD\steamapps\common\U3DS\Unturned_Data\Managed\UnityEngine.VehiclesModule.dll</HintPath>
-    </Reference>
-    <Reference Include="UnityEngine.SharedInternalsModule">
-      <HintPath>C:\SteamCMD\steamapps\common\U3DS\Unturned_Data\Managed\UnityEngine.SharedInternalsModule.dll</HintPath>
-    </Reference>
+
+    <UnturnedReference Include="Assembly-CSharp"/>
+    <UnturnedReference Include="UnturnedDat"/>
+    <UnturnedReference Include="UnityEngine.CoreModule"/>
+    <UnturnedReference Include="UnityEngine.PhysicsModule"/>
+    <UnturnedReference Include="UnityEngine.AudioModule"/>
+    <UnturnedReference Include="SDG.NetPak.Runtime"/>
+    <UnturnedReference Include="com.rlabrecque.steamworks.net"/>
+    <UnturnedReference Include="SDG.NetTransport"/>
+    <UnturnedReference Include="SystemEx"/>
+    <UnturnedReference Include="Unity.PostProcessing.Runtime"/>
+    <UnturnedReference Include="SDG.Glazier.Runtime"/>
+    <UnturnedReference Include="UnityEngine.UI"/>
+    <UnturnedReference Include="UnityEngine.UIElementsModule"/>
+    <UnturnedReference Include="UnityEngine.IMGUIModule"/>
+    <UnturnedReference Include="UnityEngine.SharedInternalsModule"/>
+    <UnturnedReference Include="UnityEngine.TextRenderingModule"/>
+    <UnturnedReference Include="UnityEngine.VehiclesModule"/>
+
+    <PackageReference Include="Unturned.MSBuild" Version="1.0.1">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+    </PackageReference>
     <PackageReference Include="Z.Expressions.Eval" Version="6.2.5" />
-    <PackageReference Include="DanielWillett.UnturnedAssets" Version="1.0.2" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="DanielWillett.UnturnedAssets" Version="2.0.1" />
     <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="9.0.1" />
   </ItemGroup>
   <ItemGroup>
