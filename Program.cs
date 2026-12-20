@@ -1,10 +1,9 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Win32;
-using SDG.Unturned;
 using System;
-using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using UnturnedAssets;
@@ -17,7 +16,7 @@ internal static partial class Program
     private static Dictionary<EAssetType, Dictionary<ushort, List<UnturnedAssetFile>>> _duplicateIds = null!;
     private static List<UnturnedAssetFile> _noGuid = null!;
     private static List<UnturnedAssetFile> _assets = null!;
-    private static string[] _paths = null!;
+    private static (string path, string? preview)[] _paths = null!;
 
     [STAThread]
     private static int Main(string[] args)
@@ -28,7 +27,7 @@ internal static partial class Program
         }
         else
         {
-            _paths = args;
+            _paths = args.Select(x => (x, (string?)null)).ToArray();
             foreach (string arg in args)
             {
                 if (Directory.Exists(arg))
@@ -47,7 +46,7 @@ internal static partial class Program
         _assets = new List<UnturnedAssetFile>(1024);
         (int X, int Y) cursorPos = default;
         bool isFirst = true;
-        foreach (string srcPath in _paths)
+        foreach ((string srcPath, _) in _paths)
         {
             if (!isFirst)
             {
@@ -217,7 +216,7 @@ internal static partial class Program
         return 0;
     }
 
-    private static void GetPaths(out string[] uris)
+    private static void GetPaths(out (string path, string? preview)[] uris)
     {
         // get a path from console and validate it.
         Console.ForegroundColor = ConsoleColor.White;
@@ -234,13 +233,13 @@ internal static partial class Program
                 string? txt = Console.ReadLine();
                 if (txt == null)
                 {
-                    uris = Array.Empty<string>();
+                    uris = Array.Empty<(string, string?)>();
                     break;
                 }
 
                 if (Directory.Exists(txt))
                 {
-                    uris = [ txt ];
+                    uris = [ (txt, null) ];
                     return;
                 }
 
@@ -267,7 +266,7 @@ internal static partial class Program
                     }
                 }
 
-                List<string> dirs = new List<string>();
+                List<(string path, string? preview)> dirs = new List<(string, string?)>();
 
                 if (isAll || isVanilla || isAllEnabled || isModId && modIds != null)
                 {
@@ -304,11 +303,11 @@ internal static partial class Program
                     {
                         tempDir = Path.Combine(unturnedInstallDir, "Sandbox");
                         if (Directory.Exists(tempDir))
-                            dirs.Add(tempDir);
+                            dirs.Add((tempDir, "Sandbox"));
 
                         tempDir = Path.Combine(unturnedInstallDir, "Bundles");
                         if (Directory.Exists(tempDir))
-                            dirs.Add(tempDir);
+                            dirs.Add((tempDir, "Bundles"));
 
                         tempDir = Path.Combine(unturnedInstallDir, "Maps");
                         if (Directory.Exists(tempDir))
@@ -317,7 +316,7 @@ internal static partial class Program
                             {
                                 tempDir = Path.Combine(mapDir, "Bundles");
                                 if (Directory.Exists(tempDir))
-                                    dirs.Add(tempDir);
+                                    dirs.Add((tempDir, $"Maps{Path.DirectorySeparatorChar}{Path.GetFileName(mapDir)}{Path.DirectorySeparatorChar}Bundles"));
                             }
                         }
                     }
@@ -342,12 +341,32 @@ internal static partial class Program
                                 continue;
                             }
 
-                            tempDir = type == ESteamUGCType.MAP
-                                ? Path.Combine(workshopDir, "Bundles")
-                                : workshopDir;
+                            if (type == ESteamUGCType.MAP)
+                            {
+                                string? onlyDir = null;
+                                foreach (string dir in Directory.EnumerateDirectories(workshopDir, "*", SearchOption.TopDirectoryOnly))
+                                {
+                                    string d = Path.Combine(dir, "Bundles");
+                                    if (!Directory.Exists(d))
+                                        continue;
 
-                            if (Directory.Exists(tempDir))
-                                dirs.Add(tempDir);
+                                    if (onlyDir != null)
+                                    {
+                                        onlyDir = null;
+                                        break;
+                                    }
+
+                                    onlyDir = d;
+                                }
+
+                                if (onlyDir != null)
+                                    dirs.Add((onlyDir, $"304930{Path.DirectorySeparatorChar}{thisModId}{Path.DirectorySeparatorChar}{Path.GetFileName(Path.GetDirectoryName(onlyDir))}{Path.DirectorySeparatorChar}Bundles"));
+                            }
+                            else
+                            {
+                                if (Directory.Exists(workshopDir))
+                                    dirs.Add((workshopDir, $"304930{Path.DirectorySeparatorChar}{thisModId}"));
+                            }
                         }
                     }
 
@@ -361,7 +380,7 @@ internal static partial class Program
                 {
                     if (Directory.Exists(str))
                     {
-                        dirs.Add(txt);
+                        dirs.Add((txt, null));
                     }
                     else
                     {
@@ -521,19 +540,11 @@ internal static partial class Program
         if (fileName.Equals("Asset.dat", StringComparison.Ordinal))
             fileName = Path.GetFileName(Path.GetDirectoryName(file.File.FullName)!);
 
-        string maps = Path.DirectorySeparatorChar + "Maps" + Path.DirectorySeparatorChar;
-        foreach (string path in _paths)
+        foreach ((string path, string? preview) in _paths)
         {
             if (ContainsDir(path, file.File.FullName))
             {
-                ReadOnlySpan<char> span = path.AsSpan();
-                if (span.Contains(maps, StringComparison.Ordinal))
-                {
-                    return Path.GetFileName(Path.GetDirectoryName(path)!) + "/" + Path.GetFileName(path) + "/.../" + fileName;
-                }
-                    
-
-                return Path.GetFileName(path) + "/.../" + fileName;
+                return (preview?.Replace(Path.DirectorySeparatorChar, '/') ?? Path.GetFileName(path)) + "/.../" + fileName;
             }
         }
 
@@ -542,10 +553,13 @@ internal static partial class Program
 
     private static string FindRelativePath(string file)
     {
-        foreach (string path in _paths)
+        foreach ((string path, string? preview) in _paths)
         {
             if (ContainsDir(path, file))
-                return Path.Combine(Path.GetFileName(path), Path.GetRelativePath(path, file));
+            {
+                string relative = Path.GetRelativePath(path, file);
+                return Path.Combine(preview ?? Path.GetFileName(path), relative);
+            }
         }
 
         return file;
